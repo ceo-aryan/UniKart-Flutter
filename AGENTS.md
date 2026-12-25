@@ -48,4 +48,15 @@ If the user asks you to test the app:
 
 The app is launched from `unikart_flutter/lib/driver.dart`, which starts the Flutter driver extension with text entry emulation turned off so the app stays usable by hand. To let the driver type, set `enableTextEntryEmulation: true` there and `hot_restart` the app.
 
-IMPORTANT: After building the first version of the app, update this AGENTS.md file with information about the app we're building. KEEP the info about the MCP server and the checklist. Remove this paragraph.
+## UniKart App Overview
+
+UniKart is an on-campus store-to-door delivery platform rebuilt with Flutter (Android first) and Serverpod 4.2.0 (PostgreSQL, hosted on Serverpod Cloud project `unikart` at `https://unikart.api.serverpod.space/`).
+
+- **Roles**: `customer`, `storekeeper`, `delivery`, `admin` (stored in `AppUser` / table `users`, linked to Serverpod Auth `AuthUser`).
+- **Core tables**: `users`, `stores`, `products`, `locations`, `orders`, `order_items` (defined in `unikart_server/lib/src/models/*.spy.yaml`).
+- **Auth**: Password-based email auth via `EmailIdpBaseEndpoint` + `ServerpodCloudEmailIdpConfig`. Demo accounts seed idempotently on an empty DB using secrets `demoPassword` and `adminPassword` (never hardcoded or committed).
+- **Endpoints**: `catalog` (public browsing), `authInfo` (`me`, `updateMyName`), `order` (customer locations, transactional `placeOrder` with `FOR UPDATE` locks, `myOrders`), `store` (storekeeper orders with stock restore on reject, products), `delivery` (atomic pickup, deliver), `admin` (stats, users, stores, orders, locations).
+- **Status flow**: `placed` -> `accepted` or `rejected`; `accepted` -> `ready`; `ready` -> `outForDelivery` -> `delivered`.
+- **Flutter UI** (`unikart_flutter/lib/`): Matches original web palette (`#0d1f4c` navy, `#2563eb` blue, `#f3f6fc` background, Poppins font, role-colored gradient app bars). Screens: `home_screen.dart`, `auth_screen.dart`, `customer_screen.dart`, `orders_screen.dart`, `store_screen.dart`, `delivery_screen.dart`, `admin_screen.dart`.
+- **Read-only reference**: `reference_web/` is gitignored and must never be edited or deployed.
+- **Release APK**: Build with `flutter build apk --release --dart-define=SERVER_URL=https://unikart.api.serverpod.space/`. Android `INTERNET` permission is enabled in `android/app/src/main/AndroidManifest.xml`.
