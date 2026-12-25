@@ -127,6 +127,32 @@ ThemeData buildUniKartTheme() {
   );
 }
 
+/// Centers content and limits its width on wide desktop/web screens so cards
+/// and grids never stretch awkwardly edge-to-edge.
+class ResponsiveContainer extends StatelessWidget {
+  const ResponsiveContainer({
+    super.key,
+    required this.child,
+    this.maxWidth = 1040,
+    this.padding = EdgeInsets.zero,
+  });
+
+  final Widget child;
+  final double maxWidth;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: Padding(padding: padding, child: child),
+      ),
+    );
+  }
+}
+
 /// Role-colored gradient app bar matching the original web navbars.
 class UniKartAppBar extends StatelessWidget implements PreferredSizeWidget {
   const UniKartAppBar({

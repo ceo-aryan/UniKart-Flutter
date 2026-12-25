@@ -304,19 +304,25 @@ class _AdminScreenState extends State<AdminScreen> {
                 children: [
                   const Material(
                     color: Colors.white,
-                    child: TabBar(
-                      isScrollable: true,
-                      tabAlignment: TabAlignment.start,
-                      labelColor: UniKartColors.blue,
-                      unselectedLabelColor: UniKartColors.textMuted,
-                      indicatorColor: UniKartColors.blue,
-                      tabs: [
-                        Tab(text: 'Overview'),
-                        Tab(text: 'Users'),
-                        Tab(text: 'Stores'),
-                        Tab(text: 'Orders'),
-                        Tab(text: 'Locations'),
-                      ],
+                    child: ResponsiveContainer(
+                      maxWidth: 1120,
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: TabBar(
+                          isScrollable: true,
+                          tabAlignment: TabAlignment.start,
+                          labelColor: UniKartColors.blue,
+                          unselectedLabelColor: UniKartColors.textMuted,
+                          indicatorColor: UniKartColors.blue,
+                          tabs: [
+                            Tab(text: 'Overview'),
+                            Tab(text: 'Users'),
+                            Tab(text: 'Stores'),
+                            Tab(text: 'Orders'),
+                            Tab(text: 'Locations'),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                   Expanded(
@@ -352,43 +358,61 @@ class _AdminScreenState extends State<AdminScreen> {
 
     return RefreshIndicator(
       onRefresh: _refreshMonitoring,
-      child: GridView.builder(
+      child: ListView(
         padding: const EdgeInsets.all(16),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.45,
-        ),
-        itemCount: cards.length,
-        itemBuilder: (_, idx) {
-          final (label, value, color) = cards[idx];
-          return UniKartCard(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w700,
-                    color: color,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: UniKartColors.textMuted,
-                    fontSize: 12.5,
-                  ),
-                ),
-              ],
+        children: [
+          ResponsiveContainer(
+            maxWidth: 1120,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final cols = constraints.maxWidth >= 900
+                    ? 4
+                    : constraints.maxWidth >= 580
+                    ? 3
+                    : 2;
+                const spacing = 14.0;
+                final itemWidth =
+                    (constraints.maxWidth - spacing * (cols - 1)) / cols;
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: spacing,
+                  children: cards.map((entry) {
+                    final (label, value, color) = entry;
+                    return SizedBox(
+                      width: itemWidth,
+                      height: 118,
+                      child: UniKartCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              value,
+                              style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w700,
+                                color: color,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              label,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: UniKartColors.textMuted,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
@@ -397,119 +421,199 @@ class _AdminScreenState extends State<AdminScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        UniKartCard(
-          padding: const EdgeInsets.all(16),
+        ResponsiveContainer(
+          maxWidth: 1000,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Create a storekeeper or delivery account',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _uNameCtrl,
-                decoration: const InputDecoration(labelText: 'Full name'),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _uEmailCtrl,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Email'),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _uPassCtrl,
-                obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Password (6+ characters)',
+              UniKartCard(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'Create a storekeeper or delivery account',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final nameField = TextField(
+                          controller: _uNameCtrl,
+                          decoration: const InputDecoration(
+                            labelText: 'Full name',
+                          ),
+                        );
+                        final emailField = TextField(
+                          controller: _uEmailCtrl,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: const InputDecoration(labelText: 'Email'),
+                        );
+                        final passField = TextField(
+                          controller: _uPassCtrl,
+                          obscureText: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Password (6+ characters)',
+                          ),
+                        );
+                        final roleField = DropdownButtonFormField<UserRole>(
+                          initialValue: _uRole,
+                          decoration: const InputDecoration(labelText: 'Role'),
+                          items: const [
+                            DropdownMenuItem(
+                              value: UserRole.storekeeper,
+                              child: Text('Storekeeper'),
+                            ),
+                            DropdownMenuItem(
+                              value: UserRole.delivery,
+                              child: Text('Delivery'),
+                            ),
+                          ],
+                          onChanged: (v) => setState(
+                            () => _uRole = v ?? UserRole.storekeeper,
+                          ),
+                        );
+                        final createBtn = ElevatedButton(
+                          onPressed: _createUser,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: UniKartColors.success,
+                          ),
+                          child: const Text('Create account'),
+                        );
+                        if (constraints.maxWidth >= 720) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(flex: 2, child: nameField),
+                                  const SizedBox(width: 8),
+                                  Expanded(flex: 2, child: emailField),
+                                  const SizedBox(width: 8),
+                                  Expanded(flex: 2, child: passField),
+                                  const SizedBox(width: 8),
+                                  Expanded(flex: 2, child: roleField),
+                                ],
+                              ),
+                              if (_uRole == UserRole.storekeeper) ...[
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: TextField(
+                                        controller: _uStoreNameCtrl,
+                                        decoration: const InputDecoration(
+                                          labelText: 'Store name',
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: TextField(
+                                        controller: _uStoreLocCtrl,
+                                        decoration: const InputDecoration(
+                                          labelText:
+                                              'Store location (e.g. Near Library)',
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                              const SizedBox(height: 12),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: createBtn,
+                              ),
+                            ],
+                          );
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            nameField,
+                            const SizedBox(height: 8),
+                            emailField,
+                            const SizedBox(height: 8),
+                            passField,
+                            const SizedBox(height: 8),
+                            roleField,
+                            if (_uRole == UserRole.storekeeper) ...[
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: _uStoreNameCtrl,
+                                decoration: const InputDecoration(
+                                  labelText: 'Store name',
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: _uStoreLocCtrl,
+                                decoration: const InputDecoration(
+                                  labelText:
+                                      'Store location (e.g. Near Library)',
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 12),
+                            createBtn,
+                          ],
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<UserRole>(
-                initialValue: _uRole,
-                decoration: const InputDecoration(labelText: 'Role'),
-                items: const [
-                  DropdownMenuItem(
-                    value: UserRole.storekeeper,
-                    child: Text('Storekeeper'),
-                  ),
-                  DropdownMenuItem(
-                    value: UserRole.delivery,
-                    child: Text('Delivery'),
-                  ),
-                ],
-                onChanged: (v) => setState(
-                  () => _uRole = v ?? UserRole.storekeeper,
-                ),
-              ),
-              if (_uRole == UserRole.storekeeper) ...[
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _uStoreNameCtrl,
-                  decoration: const InputDecoration(labelText: 'Store name'),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _uStoreLocCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Store location (e.g. Near Library)',
-                  ),
-                ),
-              ],
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: _createUser,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: UniKartColors.success,
-                ),
-                child: const Text('Create account'),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        ..._users.map(
-          (u) => Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: UniKartCard(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: 16),
+              ..._users.map(
+                (u) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: UniKartCard(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
                       children: [
-                        Text(
-                          u.name,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        Text(
-                          u.email,
-                          style: const TextStyle(
-                            color: UniKartColors.textMuted,
-                            fontSize: 12.5,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                u.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                u.email,
+                                style: const TextStyle(
+                                  color: UniKartColors.textMuted,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              StatusPill(
+                                label: u.role.name,
+                                color: _roleColor(u.role),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        StatusPill(
-                          label: u.role.name,
-                          color: _roleColor(u.role),
-                        ),
+                        if (u.role != UserRole.admin)
+                          IconButton(
+                            onPressed: () => _deleteUser(u),
+                            icon: const Icon(
+                              Icons.delete_outline,
+                              color: UniKartColors.danger,
+                            ),
+                          ),
                       ],
                     ),
                   ),
-                  if (u.role != UserRole.admin)
-                    IconButton(
-                      onPressed: () => _deleteUser(u),
-                      icon: const Icon(
-                        Icons.delete_outline,
-                        color: UniKartColors.danger,
-                      ),
-                    ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ],
@@ -517,138 +621,156 @@ class _AdminScreenState extends State<AdminScreen> {
   }
 
   Widget _buildStoresTab() {
-    return ListView.builder(
+    return ListView(
       padding: const EdgeInsets.all(16),
-      itemCount: _stores.length,
-      itemBuilder: (_, idx) {
-        final s = _stores[idx];
-        final approved = s.status == StoreStatus.approved;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: UniKartCard(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        s.name,
+      children: [
+        ResponsiveContainer(
+          maxWidth: 1000,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: _stores.map((s) {
+              final approved = s.status == StoreStatus.approved;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: UniKartCard(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              s.name,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          StatusPill(
+                            label: approved ? 'Approved' : 'Suspended',
+                            color: approved
+                                ? UniKartColors.success
+                                : UniKartColors.warning,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${s.location} · Owner: ${s.ownerName}',
                         style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          color: UniKartColors.textMuted,
+                          fontSize: 12.5,
                         ),
                       ),
-                    ),
-                    StatusPill(
-                      label: approved ? 'Approved' : 'Suspended',
-                      color: approved
-                          ? UniKartColors.success
-                          : UniKartColors.warning,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${s.location} · Owner: ${s.ownerName}',
-                  style: const TextStyle(
-                    color: UniKartColors.textMuted,
-                    fontSize: 12.5,
+                      const SizedBox(height: 4),
+                      Text(
+                        '${s.productCount} products · ${s.orderCount} orders',
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          OutlinedButton(
+                            onPressed: () => _setStoreStatus(
+                              s,
+                              approved
+                                  ? StoreStatus.pending
+                                  : StoreStatus.approved,
+                            ),
+                            child: Text(approved ? 'Suspend' : 'Approve'),
+                          ),
+                          OutlinedButton(
+                            onPressed: () => _deleteStore(s),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: UniKartColors.danger,
+                              side: const BorderSide(
+                                color: UniKartColors.danger,
+                              ),
+                            ),
+                            child: const Text('Delete'),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '${s.productCount} products · ${s.orderCount} orders',
-                  style: const TextStyle(fontSize: 13),
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    OutlinedButton(
-                      onPressed: () => _setStoreStatus(
-                        s,
-                        approved ? StoreStatus.pending : StoreStatus.approved,
-                      ),
-                      child: Text(approved ? 'Suspend' : 'Approve'),
-                    ),
-                    OutlinedButton(
-                      onPressed: () => _deleteStore(s),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: UniKartColors.danger,
-                        side: const BorderSide(color: UniKartColors.danger),
-                      ),
-                      child: const Text('Delete'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              );
+            }).toList(),
           ),
-        );
-      },
+        ),
+      ],
     );
   }
 
   Widget _buildOrdersTab() {
     return RefreshIndicator(
       onRefresh: _refreshMonitoring,
-      child: _orders.isEmpty
-          ? ListView(
-              padding: const EdgeInsets.all(32),
-              children: const [
-                Text(
-                  'No orders yet.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: UniKartColors.textMuted),
-                ),
-              ],
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: _orders.length,
-              itemBuilder: (_, idx) {
-                final o = _orders[idx];
-                final meta = orderStatusMeta(o.status);
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: UniKartCard(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Order #${o.id} · ${formatRupee(o.total)}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          ResponsiveContainer(
+            maxWidth: 1000,
+            child: _orders.isEmpty
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 32),
+                    child: Text(
+                      'No orders yet.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: UniKartColors.textMuted),
+                    ),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: _orders.map((o) {
+                      final meta = orderStatusMeta(o.status);
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: UniKartCard(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Order #${o.id} · ${formatRupee(o.total)}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  StatusPill(
+                                    label: meta.label,
+                                    color: meta.color,
+                                  ),
+                                ],
                               ),
-                            ),
-                            StatusPill(label: meta.label, color: meta.color),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${o.customerName} → ${o.storeName}',
-                          style: const TextStyle(fontSize: 13),
-                        ),
-                        Text(
-                          'Deliver to: ${o.locationName} · Delivery: ${o.deliveryName ?? '-'}',
-                          style: const TextStyle(
-                            color: UniKartColors.textMuted,
-                            fontSize: 12,
+                              const SizedBox(height: 4),
+                              Text(
+                                '${o.customerName} → ${o.storeName}',
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                              Text(
+                                'Deliver to: ${o.locationName} · Delivery: ${o.deliveryName ?? '-'}',
+                                style: const TextStyle(
+                                  color: UniKartColors.textMuted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                      );
+                    }).toList(),
                   ),
-                );
-              },
-            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -656,82 +778,119 @@ class _AdminScreenState extends State<AdminScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        UniKartCard(
-          padding: const EdgeInsets.all(16),
+        ResponsiveContainer(
+          maxWidth: 1000,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Add a delivery location',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _locNameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'e.g. ECE Department - Room 102',
-                ),
-              ),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<LocationType>(
-                initialValue: _locType,
-                decoration: const InputDecoration(labelText: 'Type'),
-                items: LocationType.values
-                    .map(
-                      (t) => DropdownMenuItem(
-                        value: t,
-                        child: Text(locationTypeLabel(t)),
+              UniKartCard(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'Add a delivery location',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
                       ),
-                    )
-                    .toList(),
-                onChanged: (v) =>
-                    setState(() => _locType = v ?? LocationType.department),
-              ),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: _addLocation,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: UniKartColors.success,
+                    ),
+                    const SizedBox(height: 12),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final nameField = TextField(
+                          controller: _locNameCtrl,
+                          decoration: const InputDecoration(
+                            labelText: 'e.g. ECE Department - Room 102',
+                          ),
+                        );
+                        final typeField = DropdownButtonFormField<LocationType>(
+                          initialValue: _locType,
+                          decoration: const InputDecoration(labelText: 'Type'),
+                          items: LocationType.values
+                              .map(
+                                (t) => DropdownMenuItem(
+                                  value: t,
+                                  child: Text(locationTypeLabel(t)),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (v) => setState(
+                            () => _locType = v ?? LocationType.department,
+                          ),
+                        );
+                        final addBtn = ElevatedButton(
+                          onPressed: _addLocation,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: UniKartColors.success,
+                          ),
+                          child: const Text('Add location'),
+                        );
+                        if (constraints.maxWidth >= 680) {
+                          return Row(
+                            children: [
+                              Expanded(flex: 3, child: nameField),
+                              const SizedBox(width: 8),
+                              Expanded(flex: 2, child: typeField),
+                              const SizedBox(width: 8),
+                              SizedBox(height: 48, child: addBtn),
+                            ],
+                          );
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            nameField,
+                            const SizedBox(height: 8),
+                            typeField,
+                            const SizedBox(height: 12),
+                            addBtn,
+                          ],
+                        );
+                      },
+                    ),
+                  ],
                 ),
-                child: const Text('Add location'),
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        ..._locations.map(
-          (loc) => Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: UniKartCard(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: 16),
+              ..._locations.map(
+                (loc) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: UniKartCard(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
                       children: [
-                        Text(
-                          loc.name,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                loc.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              StatusPill(
+                                label: loc.type.name,
+                                color: UniKartColors.textMuted,
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: 4),
-                        StatusPill(
-                          label: loc.type.name,
-                          color: UniKartColors.textMuted,
+                        IconButton(
+                          onPressed: () => _deleteLocation(loc),
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            color: UniKartColors.danger,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  IconButton(
-                    onPressed: () => _deleteLocation(loc),
-                    icon: const Icon(
-                      Icons.delete_outline,
-                      color: UniKartColors.danger,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ],

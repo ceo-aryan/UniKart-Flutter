@@ -282,15 +282,18 @@ class _StoreScreenState extends State<StoreScreen> {
                 children: [
                   const Material(
                     color: Colors.white,
-                    child: TabBar(
-                      labelColor: UniKartColors.blue,
-                      unselectedLabelColor: UniKartColors.textMuted,
-                      indicatorColor: UniKartColors.blue,
-                      tabs: [
-                        Tab(text: 'Active'),
-                        Tab(text: 'History'),
-                        Tab(text: 'Products'),
-                      ],
+                    child: ResponsiveContainer(
+                      maxWidth: 960,
+                      child: TabBar(
+                        labelColor: UniKartColors.blue,
+                        unselectedLabelColor: UniKartColors.textMuted,
+                        indicatorColor: UniKartColors.blue,
+                        tabs: [
+                          Tab(text: 'Active'),
+                          Tab(text: 'History'),
+                          Tab(text: 'Products'),
+                        ],
+                      ),
                     ),
                   ),
                   Expanded(
@@ -319,24 +322,29 @@ class _StoreScreenState extends State<StoreScreen> {
 
     return RefreshIndicator(
       onRefresh: () => _loadOrders(),
-      child: list.isEmpty
-          ? ListView(
-              padding: const EdgeInsets.all(32),
-              children: [
-                Text(
-                  activeOnly
-                      ? 'No active orders right now.'
-                      : 'No past orders yet.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: UniKartColors.textMuted),
-                ),
-              ],
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: list.length,
-              itemBuilder: (_, idx) => _buildOrderCard(list[idx]),
-            ),
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          ResponsiveContainer(
+            maxWidth: 960,
+            child: list.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 32),
+                    child: Text(
+                      activeOnly
+                          ? 'No active orders right now.'
+                          : 'No past orders yet.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: UniKartColors.textMuted),
+                    ),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: list.map(_buildOrderCard).toList(),
+                  ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -442,86 +450,108 @@ class _StoreScreenState extends State<StoreScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          UniKartCard(
-            padding: const EdgeInsets.all(16),
+          ResponsiveContainer(
+            maxWidth: 960,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Add a new product',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _newNameCtrl,
-                  decoration: const InputDecoration(labelText: 'Product name'),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _newCatCtrl,
-                  decoration: const InputDecoration(labelText: 'Category'),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _newPriceCtrl,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration: const InputDecoration(
-                          labelText: 'Price (₹)',
+                UniKartCard(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'Add a new product',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: _newStockCtrl,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Stock'),
+                      const SizedBox(height: 12),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final nameField = TextField(
+                            controller: _newNameCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Product name',
+                            ),
+                          );
+                          final catField = TextField(
+                            controller: _newCatCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Category',
+                            ),
+                          );
+                          final priceField = TextField(
+                            controller: _newPriceCtrl,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            decoration: const InputDecoration(
+                              labelText: 'Price (₹)',
+                            ),
+                          );
+                          final stockField = TextField(
+                            controller: _newStockCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Stock',
+                            ),
+                          );
+                          final addBtn = ElevatedButton(
+                            onPressed: _addProduct,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: UniKartColors.success,
+                            ),
+                            child: const Text('Add'),
+                          );
+                          if (constraints.maxWidth >= 700) {
+                            return Row(
+                              children: [
+                                Expanded(flex: 3, child: nameField),
+                                const SizedBox(width: 8),
+                                Expanded(flex: 2, child: catField),
+                                const SizedBox(width: 8),
+                                Expanded(flex: 1, child: priceField),
+                                const SizedBox(width: 8),
+                                Expanded(flex: 1, child: stockField),
+                                const SizedBox(width: 8),
+                                SizedBox(height: 48, child: addBtn),
+                              ],
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              nameField,
+                              const SizedBox(height: 8),
+                              catField,
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Expanded(child: priceField),
+                                  const SizedBox(width: 8),
+                                  Expanded(child: stockField),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              addBtn,
+                            ],
+                          );
+                        },
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: _addProduct,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: UniKartColors.success,
+                    ],
                   ),
-                  child: const Text('Add product'),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          ..._products.map(
-            (p) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: UniKartCard(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      p.name,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    StatusPill(
-                      label: p.category,
-                      color: UniKartColors.textMuted,
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
+                const SizedBox(height: 16),
+                ..._products.map(
+                  (p) => Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: UniKartCard(
+                      padding: const EdgeInsets.all(14),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final priceField = TextField(
                             controller: _priceCtrls[p.id!],
                             keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
@@ -529,28 +559,84 @@ class _StoreScreenState extends State<StoreScreen> {
                             decoration: const InputDecoration(
                               labelText: 'Price (₹)',
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
+                          );
+                          final stockField = TextField(
                             controller: _stockCtrls[p.id!],
                             keyboardType: TextInputType.number,
                             decoration: const InputDecoration(
                               labelText: 'Stock',
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        OutlinedButton(
-                          onPressed: () => _saveProduct(p),
-                          child: const Text('Save'),
-                        ),
-                      ],
+                          );
+                          final saveBtn = OutlinedButton(
+                            onPressed: () => _saveProduct(p),
+                            child: const Text('Save'),
+                          );
+                          if (constraints.maxWidth >= 660) {
+                            return Row(
+                              children: [
+                                Expanded(
+                                  flex: 3,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        p.name,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      StatusPill(
+                                        label: p.category,
+                                        color: UniKartColors.textMuted,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                SizedBox(width: 120, child: priceField),
+                                const SizedBox(width: 8),
+                                SizedBox(width: 120, child: stockField),
+                                const SizedBox(width: 10),
+                                saveBtn,
+                              ],
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                p.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 15,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              StatusPill(
+                                label: p.category,
+                                color: UniKartColors.textMuted,
+                              ),
+                              const SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  Expanded(child: priceField),
+                                  const SizedBox(width: 8),
+                                  Expanded(child: stockField),
+                                  const SizedBox(width: 8),
+                                  saveBtn,
+                                ],
+                              ),
+                            ],
+                          );
+                        },
+                      ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ],

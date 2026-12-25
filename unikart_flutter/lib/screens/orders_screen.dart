@@ -141,31 +141,39 @@ class _OrdersScreenState extends State<OrdersScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const Text(
-          'My Orders',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: UniKartColors.navy,
+        ResponsiveContainer(
+          maxWidth: 820,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'My Orders',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: UniKartColors.navy,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Status refreshes automatically every 10 seconds.',
+                style: TextStyle(color: UniKartColors.textMuted, fontSize: 12),
+              ),
+              const SizedBox(height: 14),
+              if (_orders.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 40),
+                  child: Text(
+                    'You have not placed any orders yet.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: UniKartColors.textMuted),
+                  ),
+                )
+              else
+                ..._orders.map((o) => _OrderCard(order: o)),
+            ],
           ),
         ),
-        const SizedBox(height: 4),
-        const Text(
-          'Status refreshes automatically every 10 seconds.',
-          style: TextStyle(color: UniKartColors.textMuted, fontSize: 12),
-        ),
-        const SizedBox(height: 14),
-        if (_orders.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 40),
-            child: Text(
-              'You have not placed any orders yet.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: UniKartColors.textMuted),
-            ),
-          )
-        else
-          ..._orders.map((o) => _OrderCard(order: o)),
       ],
     );
   }

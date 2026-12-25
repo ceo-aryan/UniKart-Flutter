@@ -156,47 +156,57 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  const Text(
-                    'My current deliveries',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: UniKartColors.navy,
+                  ResponsiveContainer(
+                    maxWidth: 820,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'My current deliveries',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: UniKartColors.navy,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        if (active.isEmpty)
+                          const _EmptyLine('You have no active deliveries.')
+                        else
+                          ...active.map((o) => _card(o, _CardMode.active)),
+                        const SizedBox(height: 18),
+                        const Text(
+                          'Available pickups',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: UniKartColors.navy,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        if (_available.isEmpty)
+                          const _EmptyLine('No orders are waiting for pickup.')
+                        else
+                          ..._available.map(
+                            (o) => _card(o, _CardMode.available),
+                          ),
+                        const SizedBox(height: 18),
+                        const Text(
+                          'Completed deliveries',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: UniKartColors.navy,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        if (done.isEmpty)
+                          const _EmptyLine('No completed deliveries yet.')
+                        else
+                          ...done.map((o) => _card(o, _CardMode.done)),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  if (active.isEmpty)
-                    const _EmptyLine('You have no active deliveries.')
-                  else
-                    ...active.map((o) => _card(o, _CardMode.active)),
-                  const SizedBox(height: 18),
-                  const Text(
-                    'Available pickups',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: UniKartColors.navy,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  if (_available.isEmpty)
-                    const _EmptyLine('No orders are waiting for pickup.')
-                  else
-                    ..._available.map((o) => _card(o, _CardMode.available)),
-                  const SizedBox(height: 18),
-                  const Text(
-                    'Completed deliveries',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: UniKartColors.navy,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  if (done.isEmpty)
-                    const _EmptyLine('No completed deliveries yet.')
-                  else
-                    ...done.map((o) => _card(o, _CardMode.done)),
                 ],
               ),
             ),

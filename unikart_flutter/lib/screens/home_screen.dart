@@ -96,58 +96,93 @@ class HomeScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
-                      vertical: 28,
+                      vertical: 32,
                     ),
-                    child: Column(
-                      children: [
-                        const Text(
-                          'How it works',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
-                            color: UniKartColors.navy,
+                    child: ResponsiveContainer(
+                      maxWidth: 1040,
+                      child: Column(
+                        children: [
+                          const Text(
+                            'How it works',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: UniKartColors.navy,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 20),
-                        GridView.count(
-                          crossAxisCount: 2,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          mainAxisSpacing: 18,
-                          crossAxisSpacing: 12,
-                          childAspectRatio: 1.05,
-                          children: const [
-                            _StepTile(
-                              emoji: '🏪',
-                              bg: UniKartColors.softBlue,
-                              title: '1. Pick a store',
-                              description:
-                                  'Browse campus shops and search their products.',
-                            ),
-                            _StepTile(
-                              emoji: '🛒',
-                              bg: UniKartColors.softGreen,
-                              title: '2. Add to cart',
-                              description:
-                                  'Choose items, then select your campus location.',
-                            ),
-                            _StepTile(
-                              emoji: '📦',
-                              bg: UniKartColors.softPurple,
-                              title: '3. Store prepares',
-                              description:
-                                  'The shop accepts your order and packs it.',
-                            ),
-                            _StepTile(
-                              emoji: '🛵',
-                              bg: UniKartColors.softOrange,
-                              title: '4. Delivered to you',
-                              description:
-                                  'Pay cash on delivery at your classroom or hostel.',
-                            ),
-                          ],
-                        ),
-                      ],
+                          const SizedBox(height: 24),
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final steps = const [
+                                _StepTile(
+                                  emoji: '🏪',
+                                  bg: UniKartColors.softBlue,
+                                  title: '1. Pick a store',
+                                  description:
+                                      'Browse campus shops and search their products.',
+                                ),
+                                _StepTile(
+                                  emoji: '🛒',
+                                  bg: UniKartColors.softGreen,
+                                  title: '2. Add to cart',
+                                  description:
+                                      'Choose items, then select your campus location.',
+                                ),
+                                _StepTile(
+                                  emoji: '📦',
+                                  bg: UniKartColors.softPurple,
+                                  title: '3. Store prepares',
+                                  description:
+                                      'The shop accepts your order and packs it.',
+                                ),
+                                _StepTile(
+                                  emoji: '🛵',
+                                  bg: UniKartColors.softOrange,
+                                  title: '4. Delivered to you',
+                                  description:
+                                      'Pay cash on delivery at your classroom or hostel.',
+                                ),
+                              ];
+
+                              if (constraints.maxWidth >= 720) {
+                                return Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    for (var i = 0; i < steps.length; i++) ...[
+                                      if (i > 0) const SizedBox(width: 20),
+                                      Expanded(child: steps[i]),
+                                    ],
+                                  ],
+                                );
+                              }
+
+                              return Column(
+                                children: [
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(child: steps[0]),
+                                      const SizedBox(width: 12),
+                                      Expanded(child: steps[1]),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 24),
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(child: steps[2]),
+                                      const SizedBox(width: 12),
+                                      Expanded(child: steps[3]),
+                                    ],
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
 
@@ -156,43 +191,108 @@ class HomeScreen extends StatelessWidget {
                     color: UniKartColors.rolesBg,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
-                      vertical: 28,
+                      vertical: 32,
                     ),
-                    child: const Column(
-                      children: [
-                        Text(
-                          'One platform, four roles',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
-                            color: UniKartColors.navy,
+                    child: ResponsiveContainer(
+                      maxWidth: 1040,
+                      child: Column(
+                        children: [
+                          const Text(
+                            'One platform, four roles',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: UniKartColors.navy,
+                            ),
                           ),
-                        ),
-                        SizedBox(height: 18),
-                        _RoleCard(
-                          title: '🎓 Students & teachers',
-                          description:
-                              'Order stationery, files and printouts without leaving class or hostel.',
-                        ),
-                        SizedBox(height: 12),
-                        _RoleCard(
-                          title: '🏪 Storekeepers',
-                          description:
-                              'Receive orders, update status and manage stock in one dashboard.',
-                        ),
-                        SizedBox(height: 12),
-                        _RoleCard(
-                          title: '🛵 Delivery staff',
-                          description:
-                              'See ready orders, pick them up and deliver to the exact location.',
-                        ),
-                        SizedBox(height: 12),
-                        _RoleCard(
-                          title: '🛠️ Admins',
-                          description:
-                              'Manage stores, users and locations, and monitor all orders.',
-                        ),
-                      ],
+                          const SizedBox(height: 20),
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final cards = const [
+                                _RoleCard(
+                                  title: '🎓 Students & teachers',
+                                  description:
+                                      'Order stationery, files and printouts without leaving class or hostel.',
+                                ),
+                                _RoleCard(
+                                  title: '🏪 Storekeepers',
+                                  description:
+                                      'Receive orders, update status and manage stock in one dashboard.',
+                                ),
+                                _RoleCard(
+                                  title: '🛵 Delivery staff',
+                                  description:
+                                      'See ready orders, pick them up and deliver to the exact location.',
+                                ),
+                                _RoleCard(
+                                  title: '🛠️ Admins',
+                                  description:
+                                      'Manage stores, users and locations, and monitor all orders.',
+                                ),
+                              ];
+
+                              if (constraints.maxWidth >= 900) {
+                                return IntrinsicHeight(
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      for (
+                                        var i = 0;
+                                        i < cards.length;
+                                        i++
+                                      ) ...[
+                                        if (i > 0) const SizedBox(width: 16),
+                                        Expanded(child: cards[i]),
+                                      ],
+                                    ],
+                                  ),
+                                );
+                              }
+
+                              if (constraints.maxWidth >= 580) {
+                                return Column(
+                                  children: [
+                                    IntrinsicHeight(
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          Expanded(child: cards[0]),
+                                          const SizedBox(width: 12),
+                                          Expanded(child: cards[1]),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    IntrinsicHeight(
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          Expanded(child: cards[2]),
+                                          const SizedBox(width: 12),
+                                          Expanded(child: cards[3]),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }
+
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (var i = 0; i < cards.length; i++) ...[
+                                    if (i > 0) const SizedBox(height: 12),
+                                    cards[i],
+                                  ],
+                                ],
+                              );
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
 

@@ -555,77 +555,111 @@ class _CustomerScreenState extends State<CustomerScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
-            'Choose a campus store',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: UniKartColors.navy,
-            ),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Pick a shop to see what it sells.',
-            style: TextStyle(color: UniKartColors.textMuted),
-          ),
-          const SizedBox(height: 16),
-          if (_stores.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 32),
-              child: Text(
-                'No stores available yet.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: UniKartColors.textMuted),
-              ),
-            )
-          else
-            ..._stores.map(
-              (s) => Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: UniKartCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Container(
-                        height: 96,
-                        decoration: const BoxDecoration(
-                          gradient: UniKartColors.customerGradient,
-                        ),
-                        alignment: Alignment.center,
-                        child: const Text('🏪', style: TextStyle(fontSize: 42)),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              s.name,
-                              style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '📍 ${s.location}',
-                              style: const TextStyle(
-                                color: UniKartColors.textMuted,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            ElevatedButton(
-                              onPressed: () => _openStore(s),
-                              child: const Text('Browse products'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+          ResponsiveContainer(
+            maxWidth: 1120,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Choose a campus store',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: UniKartColors.navy,
                   ),
                 ),
-              ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Pick a shop to see what it sells.',
+                  style: TextStyle(color: UniKartColors.textMuted),
+                ),
+                const SizedBox(height: 16),
+                if (_stores.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 32),
+                    child: Text(
+                      'No stores available yet.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: UniKartColors.textMuted),
+                    ),
+                  )
+                else
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final cols = constraints.maxWidth >= 900
+                          ? 3
+                          : constraints.maxWidth >= 580
+                          ? 2
+                          : 1;
+                      const spacing = 16.0;
+                      final itemWidth =
+                          (constraints.maxWidth - spacing * (cols - 1)) / cols;
+                      return Wrap(
+                        spacing: spacing,
+                        runSpacing: spacing,
+                        children: _stores
+                            .map(
+                              (s) => SizedBox(
+                                width: itemWidth,
+                                child: UniKartCard(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Container(
+                                        height: 100,
+                                        decoration: const BoxDecoration(
+                                          gradient:
+                                              UniKartColors.customerGradient,
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: const Text(
+                                          '🏪',
+                                          style: TextStyle(fontSize: 42),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.all(16),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              s.name,
+                                              style: const TextStyle(
+                                                fontSize: 17,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              '📍 ${s.location}',
+                                              style: const TextStyle(
+                                                color: UniKartColors.textMuted,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 12),
+                                            ElevatedButton(
+                                              onPressed: () => _openStore(s),
+                                              child: const Text(
+                                                'Browse products',
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      );
+                    },
+                  ),
+              ],
             ),
+          ),
         ],
       ),
     );
@@ -637,166 +671,228 @@ class _CustomerScreenState extends State<CustomerScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () {
-                setState(() => _selectedStore = null);
-                _loadStores();
-              },
-              style: TextButton.styleFrom(padding: EdgeInsets.zero),
-              icon: const Icon(Icons.arrow_back, size: 18),
-              label: const Text('All stores'),
-            ),
-          ),
-          Text(
-            store.name,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: UniKartColors.navy,
-            ),
-          ),
-          Text(
-            '📍 ${store.location}',
-            style: const TextStyle(color: UniKartColors.textMuted),
-          ),
-          const SizedBox(height: 14),
-          TextField(
-            controller: _searchCtrl,
-            onChanged: _onSearchChanged,
-            decoration: const InputDecoration(
-              hintText: 'Search products...',
-              prefixIcon: Icon(Icons.search),
-            ),
-          ),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<String>(
-            initialValue: _selectedCategory,
-            decoration: const InputDecoration(labelText: 'Category'),
-            items: [
-              const DropdownMenuItem(value: '', child: Text('All categories')),
-              ..._categories.map(
-                (c) => DropdownMenuItem(value: c, child: Text(c)),
-              ),
-            ],
-            onChanged: (value) {
-              setState(() => _selectedCategory = value ?? '');
-              _loadProducts(refreshCategories: false);
-            },
-          ),
-          const SizedBox(height: 16),
-          if (_loadingProducts)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (_productError != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Column(
-                children: [
-                  Text(
-                    _productError!,
-                    style: const TextStyle(color: UniKartColors.danger),
-                  ),
-                  const SizedBox(height: 8),
-                  ElevatedButton(
-                    onPressed: () => _loadProducts(refreshCategories: true),
-                    child: const Text('Retry'),
-                  ),
-                ],
-              ),
-            )
-          else if (_products.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 32),
-              child: Text(
-                'No products found.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: UniKartColors.textMuted),
-              ),
-            )
-          else
-            ..._products.map(
-              (p) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: UniKartCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Container(
-                        height: 80,
-                        decoration: const BoxDecoration(
-                          gradient: UniKartColors.productThumbGradient,
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          categoryEmoji(p.category),
-                          style: const TextStyle(fontSize: 38),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            StatusPill(
-                              label: p.category,
-                              color: UniKartColors.textMuted,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              p.name,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      formatRupee(p.price),
-                                      style: const TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w700,
-                                        color: UniKartColors.navy,
-                                      ),
-                                    ),
-                                    Text(
-                                      p.stock > 0
-                                          ? '${p.stock} in stock'
-                                          : 'Out of stock',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: p.stock > 0
-                                            ? UniKartColors.success
-                                            : UniKartColors.danger,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                OutlinedButton(
-                                  onPressed: p.stock == 0
-                                      ? null
-                                      : () => _handleAddToCart(p),
-                                  child: const Text('Add to cart'),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+          ResponsiveContainer(
+            maxWidth: 1120,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () {
+                      setState(() => _selectedStore = null);
+                      _loadStores();
+                    },
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                    icon: const Icon(Icons.arrow_back, size: 18),
+                    label: const Text('All stores'),
                   ),
                 ),
-              ),
+                Text(
+                  store.name,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: UniKartColors.navy,
+                  ),
+                ),
+                Text(
+                  '📍 ${store.location}',
+                  style: const TextStyle(color: UniKartColors.textMuted),
+                ),
+                const SizedBox(height: 14),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final searchField = TextField(
+                      controller: _searchCtrl,
+                      onChanged: _onSearchChanged,
+                      decoration: const InputDecoration(
+                        hintText: 'Search products...',
+                        prefixIcon: Icon(Icons.search),
+                      ),
+                    );
+                    final categoryField = DropdownButtonFormField<String>(
+                      initialValue: _selectedCategory,
+                      decoration: const InputDecoration(labelText: 'Category'),
+                      items: [
+                        const DropdownMenuItem(
+                          value: '',
+                          child: Text('All categories'),
+                        ),
+                        ..._categories.map(
+                          (c) => DropdownMenuItem(value: c, child: Text(c)),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        setState(() => _selectedCategory = value ?? '');
+                        _loadProducts(refreshCategories: false);
+                      },
+                    );
+                    if (constraints.maxWidth >= 680) {
+                      return Row(
+                        children: [
+                          Expanded(flex: 2, child: searchField),
+                          const SizedBox(width: 12),
+                          Expanded(flex: 1, child: categoryField),
+                        ],
+                      );
+                    }
+                    return Column(
+                      children: [
+                        searchField,
+                        const SizedBox(height: 10),
+                        categoryField,
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                if (_loadingProducts)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 40),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (_productError != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Column(
+                      children: [
+                        Text(
+                          _productError!,
+                          style: const TextStyle(color: UniKartColors.danger),
+                        ),
+                        const SizedBox(height: 8),
+                        ElevatedButton(
+                          onPressed: () =>
+                              _loadProducts(refreshCategories: true),
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  )
+                else if (_products.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 32),
+                    child: Text(
+                      'No products found.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: UniKartColors.textMuted),
+                    ),
+                  )
+                else
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final cols = constraints.maxWidth >= 900
+                          ? 3
+                          : constraints.maxWidth >= 580
+                          ? 2
+                          : 1;
+                      const spacing = 16.0;
+                      final itemWidth =
+                          (constraints.maxWidth - spacing * (cols - 1)) / cols;
+                      return Wrap(
+                        spacing: spacing,
+                        runSpacing: spacing,
+                        children: _products
+                            .map(
+                              (p) => SizedBox(
+                                width: itemWidth,
+                                child: UniKartCard(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Container(
+                                        height: 88,
+                                        decoration: const BoxDecoration(
+                                          gradient: UniKartColors
+                                              .productThumbGradient,
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: Text(
+                                          categoryEmoji(p.category),
+                                          style: const TextStyle(fontSize: 38),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.all(14),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            StatusPill(
+                                              label: p.category,
+                                              color: UniKartColors.textMuted,
+                                            ),
+                                            const SizedBox(height: 8),
+                                            Text(
+                                              p.name,
+                                              style: const TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 6),
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      formatRupee(p.price),
+                                                      style: const TextStyle(
+                                                        fontSize: 18,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        color:
+                                                            UniKartColors.navy,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      p.stock > 0
+                                                          ? '${p.stock} in stock'
+                                                          : 'Out of stock',
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        color: p.stock > 0
+                                                            ? UniKartColors
+                                                                  .success
+                                                            : UniKartColors
+                                                                  .danger,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                OutlinedButton(
+                                                  onPressed: p.stock == 0
+                                                      ? null
+                                                      : () =>
+                                                            _handleAddToCart(p),
+                                                  child: const Text(
+                                                    'Add to cart',
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      );
+                    },
+                  ),
+              ],
             ),
+          ),
         ],
       ),
     );
