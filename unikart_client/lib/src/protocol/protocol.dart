@@ -116,9 +116,9 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_i8ctgxfn.Product>>,
           _isc.getType<List<String>>,
           _isc.getType<List<_ifz4c5nt.Store>>,
+          _isc.getType<List<_igjnrmn9.OrderView>>,
           _isc.getType<List<_i80n4s7a.Location>>,
           _isc.getType<List<_i9mko1t7.CartItemInput>>,
-          _isc.getType<List<_igjnrmn9.OrderView>>,
           _isc.getType<List<_iai7y1mi.Product>>,
         ],
         modules: const [
@@ -311,6 +311,12 @@ class Protocol extends _isc.SerializationManager
       return (data as List).map((e) => deserialize<_ifz4c5nt.Store>(e)).toList()
           as T;
     }
+    if (t == List<_igjnrmn9.OrderView>) {
+      return (data as List)
+              .map((e) => deserialize<_igjnrmn9.OrderView>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_i80n4s7a.Location>) {
       return (data as List)
               .map((e) => deserialize<_i80n4s7a.Location>(e))
@@ -320,12 +326,6 @@ class Protocol extends _isc.SerializationManager
     if (t == List<_i9mko1t7.CartItemInput>) {
       return (data as List)
               .map((e) => deserialize<_i9mko1t7.CartItemInput>(e))
-              .toList()
-          as T;
-    }
-    if (t == List<_igjnrmn9.OrderView>) {
-      return (data as List)
-              .map((e) => deserialize<_igjnrmn9.OrderView>(e))
               .toList()
           as T;
     }

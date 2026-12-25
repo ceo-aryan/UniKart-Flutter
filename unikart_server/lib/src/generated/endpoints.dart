@@ -21,6 +21,7 @@ import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../endpoints/auth_info_endpoint.dart' as _iyo2nptk;
 import '../endpoints/catalog_endpoint.dart' as _i32f0vjp;
+import '../endpoints/delivery_endpoint.dart' as _is9ng2s3;
 import '../endpoints/order_endpoint.dart' as _itwfdqvf;
 import '../endpoints/store_endpoint.dart' as _iaxecmt0;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
@@ -60,6 +61,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'catalog',
+          null,
+        ),
+      'delivery': _is9ng2s3.DeliveryEndpoint()
+        ..initialize(
+          server,
+          'delivery',
           null,
         ),
       'order': _itwfdqvf.OrderEndpoint()
@@ -365,6 +372,70 @@ class Endpoints extends _is.EndpointDispatch {
                     params['storeId'],
                     search: params['search'],
                     category: params['category'],
+                  ),
+        ),
+      },
+    );
+    connectors['delivery'] = _is.EndpointConnector(
+      name: 'delivery',
+      endpoint: endpoints['delivery']!,
+      methodConnectors: {
+        'availableOrders': _is.MethodConnector(
+          name: 'availableOrders',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['delivery'] as _is9ng2s3.DeliveryEndpoint)
+                  .availableOrders(session),
+        ),
+        'myDeliveries': _is.MethodConnector(
+          name: 'myDeliveries',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['delivery'] as _is9ng2s3.DeliveryEndpoint)
+                  .myDeliveries(session),
+        ),
+        'pickupOrder': _is.MethodConnector(
+          name: 'pickupOrder',
+          params: {
+            'orderId': _is.ParameterDescription(
+              name: 'orderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['delivery'] as _is9ng2s3.DeliveryEndpoint)
+                  .pickupOrder(
+                    session,
+                    params['orderId'],
+                  ),
+        ),
+        'deliverOrder': _is.MethodConnector(
+          name: 'deliverOrder',
+          params: {
+            'orderId': _is.ParameterDescription(
+              name: 'orderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['delivery'] as _is9ng2s3.DeliveryEndpoint)
+                  .deliverOrder(
+                    session,
+                    params['orderId'],
                   ),
         ),
       },

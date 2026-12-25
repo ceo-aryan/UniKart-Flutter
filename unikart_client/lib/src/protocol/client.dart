@@ -317,6 +317,47 @@ class EndpointCatalog extends _isc.EndpointRef {
   );
 }
 
+/// Delivery-staff endpoints for viewing, claiming, and completing deliveries.
+/// {@category Endpoint}
+class EndpointDelivery extends _isc.EndpointRef {
+  EndpointDelivery(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'delivery';
+
+  /// Returns ready orders that have not been claimed by any delivery person.
+  _ida.Future<List<_igjnrmn9.OrderView>> availableOrders() =>
+      caller.callServerEndpoint<List<_igjnrmn9.OrderView>>(
+        'delivery',
+        'availableOrders',
+        {},
+      );
+
+  /// Returns orders assigned to the signed-in delivery person (active and done).
+  _ida.Future<List<_igjnrmn9.OrderView>> myDeliveries() =>
+      caller.callServerEndpoint<List<_igjnrmn9.OrderView>>(
+        'delivery',
+        'myDeliveries',
+        {},
+      );
+
+  /// Claims a ready order atomically so only one delivery person can pick it up.
+  _ida.Future<_igjnrmn9.OrderView> pickupOrder(int orderId) =>
+      caller.callServerEndpoint<_igjnrmn9.OrderView>(
+        'delivery',
+        'pickupOrder',
+        {'orderId': orderId},
+      );
+
+  /// Marks an order assigned to the signed-in delivery person as delivered.
+  _ida.Future<_igjnrmn9.OrderView> deliverOrder(int orderId) =>
+      caller.callServerEndpoint<_igjnrmn9.OrderView>(
+        'delivery',
+        'deliverOrder',
+        {'orderId': orderId},
+      );
+}
+
 /// Customer location and ordering endpoints.
 /// {@category Endpoint}
 class EndpointOrder extends _isc.EndpointRef {
@@ -506,6 +547,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointCatalog catalog = EndpointCatalog(this);
 
+  late final EndpointDelivery delivery = EndpointDelivery(this);
+
   late final EndpointOrder order = EndpointOrder(this);
 
   late final EndpointStore store = EndpointStore(this);
@@ -520,6 +563,7 @@ class Client extends _isc.ServerpodClientShared {
     'jwtRefresh': jwtRefresh,
     'authInfo': authInfo,
     'catalog': catalog,
+    'delivery': delivery,
     'order': order,
     'store': store,
     'greeting': greeting,

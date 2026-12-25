@@ -116,9 +116,9 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_i8ctgxfn.Product>>,
           _is.getType<List<String>>,
           _is.getType<List<_ihqq15kz.Store>>,
+          _is.getType<List<_inbf6llo.OrderView>>,
           _is.getType<List<_iejmcx8w.Location>>,
           _is.getType<List<_ilzldhbg.CartItemInput>>,
-          _is.getType<List<_inbf6llo.OrderView>>,
           _is.getType<List<_irc5m48f.Product>>,
         ],
         modules: const [
@@ -807,6 +807,12 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data as List).map((e) => deserialize<_ihqq15kz.Store>(e)).toList()
           as T;
     }
+    if (t == List<_inbf6llo.OrderView>) {
+      return (data as List)
+              .map((e) => deserialize<_inbf6llo.OrderView>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_iejmcx8w.Location>) {
       return (data as List)
               .map((e) => deserialize<_iejmcx8w.Location>(e))
@@ -816,12 +822,6 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == List<_ilzldhbg.CartItemInput>) {
       return (data as List)
               .map((e) => deserialize<_ilzldhbg.CartItemInput>(e))
-              .toList()
-          as T;
-    }
-    if (t == List<_inbf6llo.OrderView>) {
-      return (data as List)
-              .map((e) => deserialize<_inbf6llo.OrderView>(e))
               .toList()
           as T;
     }

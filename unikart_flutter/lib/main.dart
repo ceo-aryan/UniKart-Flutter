@@ -6,6 +6,7 @@ import 'package:unikart_client/unikart_client.dart';
 import 'client.dart';
 import 'screens/auth_screen.dart';
 import 'screens/customer_screen.dart';
+import 'screens/delivery_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/orders_screen.dart';
 import 'screens/role_placeholder_screen.dart';
@@ -116,9 +117,8 @@ class _UniKartAppState extends State<UniKartApp> {
           appState: _appState,
           onSignedOut: () => _go(_AppRoute.home),
         ),
-        _AppRoute.delivery => RolePlaceholderScreen(
+        _AppRoute.delivery => DeliveryScreen(
           appState: _appState,
-          role: UserRole.delivery,
           onSignedOut: () => _go(_AppRoute.home),
         ),
         _AppRoute.admin => RolePlaceholderScreen(
