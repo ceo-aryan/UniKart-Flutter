@@ -1,0 +1,44 @@
+services:
+  # Development services
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: unikart
+      POSTGRES_PASSWORD: "SUNHDr2zRojnYsorCrxQNiQTWHz9yB1_"
+    volumes:
+      - unikart_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:6.2.6
+    ports:
+      - "8091:6379"
+    command: redis-server --requirepass "m-X0r_mAp0fhkoH38HcVxvO7Bac7DG5w"
+    environment:
+      - REDIS_REPLICATION_MODE=master
+
+  # Test services
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: unikart_test
+      POSTGRES_PASSWORD: "ZXTPXP5-PjLDSFsGi1mbUbGYemyUv6Yb"
+    volumes:
+      - unikart_test_data:/var/lib/postgresql/data
+
+  redis_test:
+    image: redis:6.2.6
+    ports:
+      - "9091:6379"
+    command: redis-server --requirepass "cU6WVuuznxgIj4tUXyBQshTsW0-8i10X"
+    environment:
+      - REDIS_REPLICATION_MODE=master
+
+volumes:
+  unikart_data:
+  unikart_test_data:
