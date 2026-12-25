@@ -1,0 +1,4 @@
+exception: UnikartException
+fields:
+  message: String
+  code: int

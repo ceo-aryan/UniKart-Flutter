@@ -1,0 +1,8 @@
+enum: OrderStatus
+values:
+  - placed
+  - accepted
+  - rejected
+  - ready
+  - outForDelivery
+  - delivered

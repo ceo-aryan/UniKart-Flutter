@@ -1,0 +1,11 @@
+class: Store
+table: stores
+fields:
+  name: String
+  location: String
+  ownerId: int, relation(parent=users, onDelete=Restrict)
+  status: StoreStatus, default=pending
+
+indexes:
+  stores_owner_id_idx:
+    fields: ownerId

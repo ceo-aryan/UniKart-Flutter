@@ -1,0 +1,14 @@
+class: OrderView
+fields:
+  id: int
+  storeId: int
+  storeName: String
+  storeLocation: String
+  locationId: int
+  locationName: String
+  customerName: String
+  deliveryName: String?
+  total: double
+  status: OrderStatus
+  createdAt: DateTime
+  items: List<OrderItemView>

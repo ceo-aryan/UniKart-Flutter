@@ -1,0 +1,11 @@
+class: OrderItem
+table: order_items
+fields:
+  orderId: int, relation(parent=orders, onDelete=Cascade)
+  productId: int, relation(parent=products, onDelete=Restrict)
+  quantity: int
+  price: double
+
+indexes:
+  order_items_order_id_idx:
+    fields: orderId

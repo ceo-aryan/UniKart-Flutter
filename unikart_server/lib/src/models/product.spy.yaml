@@ -1,0 +1,12 @@
+class: Product
+table: products
+fields:
+  storeId: int, relation(parent=stores, onDelete=Restrict)
+  name: String
+  category: String
+  price: double
+  stock: int, default=0
+
+indexes:
+  products_store_id_idx:
+    fields: storeId

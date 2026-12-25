@@ -1,0 +1,6 @@
+enum: LocationType
+values:
+  - classroom
+  - department
+  - hostel
+  - other

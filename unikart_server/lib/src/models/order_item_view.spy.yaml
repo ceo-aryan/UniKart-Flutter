@@ -1,0 +1,6 @@
+class: OrderItemView
+fields:
+  productId: int
+  name: String
+  quantity: int
+  price: double

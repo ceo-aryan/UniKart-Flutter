@@ -1,0 +1,6 @@
+class: UserInfo
+fields:
+  id: int
+  name: String
+  email: String
+  role: UserRole

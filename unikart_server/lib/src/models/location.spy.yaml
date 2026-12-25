@@ -1,0 +1,5 @@
+class: Location
+table: locations
+fields:
+  name: String
+  type: LocationType

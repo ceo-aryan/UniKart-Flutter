@@ -1,0 +1,4 @@
+class: CartItemInput
+fields:
+  productId: int
+  quantity: int

@@ -1,0 +1,9 @@
+class: StoreSummary
+fields:
+  id: int
+  name: String
+  location: String
+  status: StoreStatus
+  ownerName: String
+  productCount: int
+  orderCount: int

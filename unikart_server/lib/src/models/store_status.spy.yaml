@@ -1,0 +1,4 @@
+enum: StoreStatus
+values:
+  - pending
+  - approved

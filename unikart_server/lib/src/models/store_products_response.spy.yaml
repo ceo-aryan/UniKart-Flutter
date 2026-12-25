@@ -1,0 +1,5 @@
+class: StoreProductsResponse
+fields:
+  store: Store
+  products: List<Product>
+  categories: List<String>

@@ -1,0 +1,10 @@
+class: AdminStats
+fields:
+  customers: int
+  deliveryStaff: int
+  approvedStores: int
+  pendingStores: int
+  totalOrders: int
+  activeOrders: int
+  deliveredOrders: int
+  revenue: double

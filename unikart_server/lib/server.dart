@@ -4,8 +4,10 @@ import 'package:serverpod_auth_idp_server/core.dart';
 import 'package:serverpod_auth_idp_server/providers/email.dart';
 import 'package:serverpod_cloud_storage/serverpod_cloud_storage.dart';
 
+import 'src/auth/auth_helpers.dart';
 import 'src/cache_busting.dart';
 import 'src/generated/serverpod.dart';
+import 'src/seed.dart';
 import 'src/web/routes/app_config_route.dart';
 
 /// The starting point of the Serverpod server.
@@ -31,6 +33,21 @@ void run(List<String> args) async {
       // `EmailIdpConfigFromPasswords`.
       ServerpodCloudEmailIdpConfig(
         appDisplayName: 'unikart',
+        onAfterAccountCreated:
+            (
+              session, {
+              required email,
+              required authUserId,
+              required emailAccountId,
+              required transaction,
+            }) async {
+              await ensureCustomerProfile(
+                session,
+                authUserId: authUserId,
+                email: email,
+                transaction: transaction,
+              );
+            },
       ),
     ],
   );
@@ -102,4 +119,7 @@ void run(List<String> args) async {
 
   // Start the server.
   await pod.start();
+
+  // Seed demo accounts, stores, products, and campus locations on an empty DB.
+  await seedDemoData(pod);
 }

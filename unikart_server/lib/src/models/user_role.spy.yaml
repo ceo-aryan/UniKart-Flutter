@@ -1,0 +1,6 @@
+enum: UserRole
+values:
+  - customer
+  - storekeeper
+  - delivery
+  - admin
