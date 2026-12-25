@@ -17,17 +17,22 @@ import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'package:unikart_client/src/protocol/admin_stats.dart' as _i5uff116;
 import 'package:unikart_client/src/protocol/cart_item_input.dart' as _i9mko1t7;
 import 'package:unikart_client/src/protocol/greetings/greeting.dart'
     as _ibumxq4y;
 import 'package:unikart_client/src/protocol/location.dart' as _i80n4s7a;
+import 'package:unikart_client/src/protocol/location_type.dart' as _ijet8h3g;
 import 'package:unikart_client/src/protocol/order_status.dart' as _ix05eru9;
 import 'package:unikart_client/src/protocol/order_view.dart' as _igjnrmn9;
 import 'package:unikart_client/src/protocol/product.dart' as _iai7y1mi;
 import 'package:unikart_client/src/protocol/store.dart' as _ifz4c5nt;
 import 'package:unikart_client/src/protocol/store_products_response.dart'
     as _ib6prszc;
+import 'package:unikart_client/src/protocol/store_status.dart' as _i7n8ub15;
+import 'package:unikart_client/src/protocol/store_summary.dart' as _i7akvnr7;
 import 'package:unikart_client/src/protocol/user_info.dart' as _i0v3azmy;
+import 'package:unikart_client/src/protocol/user_role.dart' as _ix64ehce;
 import 'protocol.dart' as _il2as5qe;
 
 /// Exposes email + password authentication endpoints (login, registration with
@@ -256,6 +261,124 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
         'refreshAccessToken',
         {'refreshToken': refreshToken},
         authenticated: false,
+      );
+}
+
+/// Admin-only endpoints for overview stats, accounts, stores, orders, and locations.
+/// {@category Endpoint}
+class EndpointAdmin extends _isc.EndpointRef {
+  EndpointAdmin(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'admin';
+
+  /// Returns overview dashboard statistics.
+  _ida.Future<_i5uff116.AdminStats> getStats() =>
+      caller.callServerEndpoint<_i5uff116.AdminStats>(
+        'admin',
+        'getStats',
+        {},
+      );
+
+  /// Lists all users ordered by role then name.
+  _ida.Future<List<_i0v3azmy.UserInfo>> listUsers() =>
+      caller.callServerEndpoint<List<_i0v3azmy.UserInfo>>(
+        'admin',
+        'listUsers',
+        {},
+      );
+
+  /// Creates a storekeeper (with an approved store) or a delivery account.
+  _ida.Future<_i0v3azmy.UserInfo> createUser(
+    String name,
+    String email,
+    String password,
+    _ix64ehce.UserRole role, {
+    String? storeName,
+    String? storeLocation,
+  }) => caller.callServerEndpoint<_i0v3azmy.UserInfo>(
+    'admin',
+    'createUser',
+    {
+      'name': name,
+      'email': email,
+      'password': password,
+      'role': role,
+      'storeName': storeName,
+      'storeLocation': storeLocation,
+    },
+  );
+
+  /// Deletes a non-admin user if they have no orders or stores linked.
+  _ida.Future<void> deleteUser(int userId) => caller.callServerEndpoint<void>(
+    'admin',
+    'deleteUser',
+    {'userId': userId},
+  );
+
+  /// Lists all stores (approved and pending/suspended) with owner & counts.
+  _ida.Future<List<_i7akvnr7.StoreSummary>> listStores() =>
+      caller.callServerEndpoint<List<_i7akvnr7.StoreSummary>>(
+        'admin',
+        'listStores',
+        {},
+      );
+
+  /// Approves or suspends a store.
+  _ida.Future<_ifz4c5nt.Store> updateStoreStatus(
+    int storeId,
+    _i7n8ub15.StoreStatus status,
+  ) => caller.callServerEndpoint<_ifz4c5nt.Store>(
+    'admin',
+    'updateStoreStatus',
+    {
+      'storeId': storeId,
+      'status': status,
+    },
+  );
+
+  /// Deletes a store and its products if it has no order history.
+  _ida.Future<void> deleteStore(int storeId) => caller.callServerEndpoint<void>(
+    'admin',
+    'deleteStore',
+    {'storeId': storeId},
+  );
+
+  /// Returns the latest 200 orders across all stores for admin monitoring.
+  _ida.Future<List<_igjnrmn9.OrderView>> listOrders() =>
+      caller.callServerEndpoint<List<_igjnrmn9.OrderView>>(
+        'admin',
+        'listOrders',
+        {},
+      );
+
+  /// Lists all campus delivery locations.
+  _ida.Future<List<_i80n4s7a.Location>> listLocations() =>
+      caller.callServerEndpoint<List<_i80n4s7a.Location>>(
+        'admin',
+        'listLocations',
+        {},
+      );
+
+  /// Adds a predefined campus delivery location.
+  _ida.Future<_i80n4s7a.Location> addLocation(
+    String name,
+    _ijet8h3g.LocationType type,
+  ) => caller.callServerEndpoint<_i80n4s7a.Location>(
+    'admin',
+    'addLocation',
+    {
+      'name': name,
+      'type': type,
+    },
+  );
+
+  /// Deletes a campus delivery location if no existing orders reference it.
+  _ida.Future<void> deleteLocation(int locationId) =>
+      caller.callServerEndpoint<void>(
+        'admin',
+        'deleteLocation',
+        {'locationId': locationId},
       );
 }
 
@@ -543,6 +666,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointJwtRefresh jwtRefresh = EndpointJwtRefresh(this);
 
+  late final EndpointAdmin admin = EndpointAdmin(this);
+
   late final EndpointAuthInfo authInfo = EndpointAuthInfo(this);
 
   late final EndpointCatalog catalog = EndpointCatalog(this);
@@ -561,6 +686,7 @@ class Client extends _isc.ServerpodClientShared {
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
+    'admin': admin,
     'authInfo': authInfo,
     'catalog': catalog,
     'delivery': delivery,

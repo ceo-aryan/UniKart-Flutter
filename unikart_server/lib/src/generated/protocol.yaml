@@ -9,6 +9,18 @@ emailIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+admin:
+  - getStats:
+  - listUsers:
+  - createUser:
+  - deleteUser:
+  - listStores:
+  - updateStoreStatus:
+  - deleteStore:
+  - listOrders:
+  - listLocations:
+  - addLocation:
+  - deleteLocation:
 authInfo:
   - me:
   - updateMyName:

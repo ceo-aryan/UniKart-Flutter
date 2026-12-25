@@ -16,9 +16,13 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import 'package:unikart_server/src/generated/cart_item_input.dart' as _ilzldhbg;
+import 'package:unikart_server/src/generated/location_type.dart' as _iiurwwtt;
 import 'package:unikart_server/src/generated/order_status.dart' as _ilismomc;
+import 'package:unikart_server/src/generated/store_status.dart' as _imbsdu3q;
+import 'package:unikart_server/src/generated/user_role.dart' as _ipfauulh;
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
+import '../endpoints/admin_endpoint.dart' as _i5t1w2d2;
 import '../endpoints/auth_info_endpoint.dart' as _iyo2nptk;
 import '../endpoints/catalog_endpoint.dart' as _i32f0vjp;
 import '../endpoints/delivery_endpoint.dart' as _is9ng2s3;
@@ -49,6 +53,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'jwtRefresh',
+          null,
+        ),
+      'admin': _i5t1w2d2.AdminEndpoint()
+        ..initialize(
+          server,
+          'admin',
           null,
         ),
       'authInfo': _iyo2nptk.AuthInfoEndpoint()
@@ -291,6 +301,218 @@ class Endpoints extends _is.EndpointDispatch {
                         session,
                         refreshToken: params['refreshToken'],
                       ),
+        ),
+      },
+    );
+    connectors['admin'] = _is.EndpointConnector(
+      name: 'admin',
+      endpoint: endpoints['admin']!,
+      methodConnectors: {
+        'getStats': _is.MethodConnector(
+          name: 'getStats',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _i5t1w2d2.AdminEndpoint)
+                  .getStats(session),
+        ),
+        'listUsers': _is.MethodConnector(
+          name: 'listUsers',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _i5t1w2d2.AdminEndpoint)
+                  .listUsers(session),
+        ),
+        'createUser': _is.MethodConnector(
+          name: 'createUser',
+          params: {
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'email': _is.ParameterDescription(
+              name: 'email',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'password': _is.ParameterDescription(
+              name: 'password',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'role': _is.ParameterDescription(
+              name: 'role',
+              type: _is.getType<_ipfauulh.UserRole>(),
+              nullable: false,
+            ),
+            'storeName': _is.ParameterDescription(
+              name: 'storeName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'storeLocation': _is.ParameterDescription(
+              name: 'storeLocation',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['admin'] as _i5t1w2d2.AdminEndpoint).createUser(
+                    session,
+                    params['name'],
+                    params['email'],
+                    params['password'],
+                    params['role'],
+                    storeName: params['storeName'],
+                    storeLocation: params['storeLocation'],
+                  ),
+        ),
+        'deleteUser': _is.MethodConnector(
+          name: 'deleteUser',
+          params: {
+            'userId': _is.ParameterDescription(
+              name: 'userId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['admin'] as _i5t1w2d2.AdminEndpoint).deleteUser(
+                    session,
+                    params['userId'],
+                  ),
+        ),
+        'listStores': _is.MethodConnector(
+          name: 'listStores',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _i5t1w2d2.AdminEndpoint)
+                  .listStores(session),
+        ),
+        'updateStoreStatus': _is.MethodConnector(
+          name: 'updateStoreStatus',
+          params: {
+            'storeId': _is.ParameterDescription(
+              name: 'storeId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'status': _is.ParameterDescription(
+              name: 'status',
+              type: _is.getType<_imbsdu3q.StoreStatus>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _i5t1w2d2.AdminEndpoint)
+                  .updateStoreStatus(
+                    session,
+                    params['storeId'],
+                    params['status'],
+                  ),
+        ),
+        'deleteStore': _is.MethodConnector(
+          name: 'deleteStore',
+          params: {
+            'storeId': _is.ParameterDescription(
+              name: 'storeId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['admin'] as _i5t1w2d2.AdminEndpoint).deleteStore(
+                    session,
+                    params['storeId'],
+                  ),
+        ),
+        'listOrders': _is.MethodConnector(
+          name: 'listOrders',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _i5t1w2d2.AdminEndpoint)
+                  .listOrders(session),
+        ),
+        'listLocations': _is.MethodConnector(
+          name: 'listLocations',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _i5t1w2d2.AdminEndpoint)
+                  .listLocations(session),
+        ),
+        'addLocation': _is.MethodConnector(
+          name: 'addLocation',
+          params: {
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'type': _is.ParameterDescription(
+              name: 'type',
+              type: _is.getType<_iiurwwtt.LocationType>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['admin'] as _i5t1w2d2.AdminEndpoint).addLocation(
+                    session,
+                    params['name'],
+                    params['type'],
+                  ),
+        ),
+        'deleteLocation': _is.MethodConnector(
+          name: 'deleteLocation',
+          params: {
+            'locationId': _is.ParameterDescription(
+              name: 'locationId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _i5t1w2d2.AdminEndpoint)
+                  .deleteLocation(
+                    session,
+                    params['locationId'],
+                  ),
         ),
       },
     );

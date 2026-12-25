@@ -21,6 +21,8 @@ import 'package:unikart_client/src/protocol/location.dart' as _i80n4s7a;
 import 'package:unikart_client/src/protocol/order_view.dart' as _igjnrmn9;
 import 'package:unikart_client/src/protocol/product.dart' as _iai7y1mi;
 import 'package:unikart_client/src/protocol/store.dart' as _ifz4c5nt;
+import 'package:unikart_client/src/protocol/store_summary.dart' as _i7akvnr7;
+import 'package:unikart_client/src/protocol/user_info.dart' as _i0v3azmy;
 import 'admin_stats.dart' as _iqygks5s;
 import 'app_user.dart' as _i2j2xfrn;
 import 'cart_item_input.dart' as _ijeh093g;
@@ -115,9 +117,11 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_i0lf3r7b.OrderItemView>>,
           _isc.getType<List<_i8ctgxfn.Product>>,
           _isc.getType<List<String>>,
-          _isc.getType<List<_ifz4c5nt.Store>>,
+          _isc.getType<List<_i0v3azmy.UserInfo>>,
+          _isc.getType<List<_i7akvnr7.StoreSummary>>,
           _isc.getType<List<_igjnrmn9.OrderView>>,
           _isc.getType<List<_i80n4s7a.Location>>,
+          _isc.getType<List<_ifz4c5nt.Store>>,
           _isc.getType<List<_i9mko1t7.CartItemInput>>,
           _isc.getType<List<_iai7y1mi.Product>>,
         ],
@@ -307,8 +311,16 @@ class Protocol extends _isc.SerializationManager
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
-    if (t == List<_ifz4c5nt.Store>) {
-      return (data as List).map((e) => deserialize<_ifz4c5nt.Store>(e)).toList()
+    if (t == List<_i0v3azmy.UserInfo>) {
+      return (data as List)
+              .map((e) => deserialize<_i0v3azmy.UserInfo>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i7akvnr7.StoreSummary>) {
+      return (data as List)
+              .map((e) => deserialize<_i7akvnr7.StoreSummary>(e))
+              .toList()
           as T;
     }
     if (t == List<_igjnrmn9.OrderView>) {
@@ -321,6 +333,10 @@ class Protocol extends _isc.SerializationManager
       return (data as List)
               .map((e) => deserialize<_i80n4s7a.Location>(e))
               .toList()
+          as T;
+    }
+    if (t == List<_ifz4c5nt.Store>) {
+      return (data as List).map((e) => deserialize<_ifz4c5nt.Store>(e)).toList()
           as T;
     }
     if (t == List<_i9mko1t7.CartItemInput>) {

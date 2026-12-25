@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:unikart_client/unikart_client.dart';
 
 import 'client.dart';
+import 'screens/admin_screen.dart';
 import 'screens/auth_screen.dart';
 import 'screens/customer_screen.dart';
 import 'screens/delivery_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/orders_screen.dart';
-import 'screens/role_placeholder_screen.dart';
 import 'screens/store_screen.dart';
 import 'state/app_state.dart';
 import 'theme/unikart_theme.dart';
@@ -121,9 +121,8 @@ class _UniKartAppState extends State<UniKartApp> {
           appState: _appState,
           onSignedOut: () => _go(_AppRoute.home),
         ),
-        _AppRoute.admin => RolePlaceholderScreen(
+        _AppRoute.admin => AdminScreen(
           appState: _appState,
-          role: UserRole.admin,
           onSignedOut: () => _go(_AppRoute.home),
         ),
       },
