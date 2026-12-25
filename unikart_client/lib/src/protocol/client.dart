@@ -17,120 +17,25 @@ import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'package:unikart_client/src/protocol/cart_item_input.dart' as _i9mko1t7;
 import 'package:unikart_client/src/protocol/greetings/greeting.dart'
     as _ibumxq4y;
+import 'package:unikart_client/src/protocol/location.dart' as _i80n4s7a;
+import 'package:unikart_client/src/protocol/order_view.dart' as _igjnrmn9;
+import 'package:unikart_client/src/protocol/store.dart' as _ifz4c5nt;
+import 'package:unikart_client/src/protocol/store_products_response.dart'
+    as _ib6prszc;
+import 'package:unikart_client/src/protocol/user_info.dart' as _i0v3azmy;
 import 'protocol.dart' as _il2as5qe;
 
-/// By extending [EmailOtpIdpBaseEndpoint], the email identity provider
-/// endpoints, including the passwordless sign-in with one-time passwords, are
-/// made available on the server and enable the corresponding sign-in widget on
-/// the client.
-///
-/// Extend [EmailIdpBaseEndpoint] instead for the password based sign-in only.
+/// Exposes email + password authentication endpoints (login, registration with
+/// email verification code, and password reset).
 /// {@category Endpoint}
-class EndpointEmailIdp extends _iaic.EndpointEmailOtpIdpBase {
+class EndpointEmailIdp extends _iaic.EndpointEmailIdpBase {
   EndpointEmailIdp(_isc.EndpointCaller caller) : super(caller);
 
   @override
   String get name => 'emailIdp';
-
-  /// Starts a passwordless login by sending a one-time password to [email].
-  ///
-  /// The code is sent whether or not an account is registered for the email.
-  /// If none is, verifying the code lets the user create a new account.
-  ///
-  /// Always returns a login request ID, which must be passed to
-  /// [verifyOtpLoginCode] together with the one-time password.
-  ///
-  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
-  /// - [EmailAccountRequestExceptionReason.policyViolation] if the email is
-  ///   not valid.
-  /// - [EmailAccountRequestExceptionReason.tooManyAttempts] if too many
-  ///   one-time passwords have been requested for the email.
-  @override
-  _ida.Future<_isc.UuidValue> startOtpLogin({required String email}) =>
-      caller.callServerEndpoint<_isc.UuidValue>(
-        'emailIdp',
-        'startOtpLogin',
-        {'email': email},
-      );
-
-  /// Verifies a one-time password and returns a token to complete the login.
-  ///
-  /// If [EmailAccountOtpVerificationResult.accountExists] is `true`, pass the
-  /// token to [finishOtpLogin] to sign in. Otherwise, have the user accept the
-  /// terms (and optionally set a password if
-  /// [EmailAccountOtpVerificationResult.allowPassword] is `true`) and pass it
-  /// to [finishOtpRegistration] to create the account.
-  ///
-  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
-  /// - [EmailAccountRequestExceptionReason.expired] if the login request has
-  ///   already expired.
-  /// - [EmailAccountRequestExceptionReason.tooManyAttempts] if the user has
-  ///   made too many attempts to verify the code.
-  /// - [EmailAccountRequestExceptionReason.invalid] if no request exists for
-  ///   the given [otpLoginRequestId] or [verificationCode] is invalid.
-  @override
-  _ida.Future<_iaic.EmailAccountOtpVerificationResult> verifyOtpLoginCode({
-    required _isc.UuidValue otpLoginRequestId,
-    required String verificationCode,
-  }) => caller.callServerEndpoint<_iaic.EmailAccountOtpVerificationResult>(
-    'emailIdp',
-    'verifyOtpLoginCode',
-    {
-      'otpLoginRequestId': otpLoginRequestId,
-      'verificationCode': verificationCode,
-    },
-  );
-
-  /// Completes a passwordless login for an existing account and returns a new
-  /// session.
-  ///
-  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
-  /// - [EmailAccountRequestExceptionReason.expired] if the login request has
-  ///   already expired.
-  /// - [EmailAccountRequestExceptionReason.invalid] if the [otpLoginToken] is
-  ///   invalid or no account exists for the email.
-  ///
-  /// Throws an [AuthUserBlockedException] if the auth user is blocked.
-  @override
-  _ida.Future<_iacc.AuthSuccess> finishOtpLogin({
-    required String otpLoginToken,
-  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
-    'emailIdp',
-    'finishOtpLogin',
-    {'otpLoginToken': otpLoginToken},
-  );
-
-  /// Completes a passwordless login for an email without an account, by
-  /// creating a new auth user with a profile and attaching the verified email
-  /// to it.
-  ///
-  /// Must only be called after the user accepted the terms. The [password] is
-  /// optional, and may only be set if
-  /// [EmailAccountOtpVerificationResult.allowPassword] was `true`.
-  ///
-  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
-  /// - [EmailAccountRequestExceptionReason.expired] if the login request has
-  ///   already expired.
-  /// - [EmailAccountRequestExceptionReason.policyViolation] if a password is
-  ///   given but not allowed, or it does not comply with the password policy.
-  /// - [EmailAccountRequestExceptionReason.invalid] if the [otpLoginToken] is
-  ///   invalid or an account already exists for the email.
-  ///
-  /// Returns a session for the newly created user.
-  @override
-  _ida.Future<_iacc.AuthSuccess> finishOtpRegistration({
-    required String otpLoginToken,
-    String? password,
-  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
-    'emailIdp',
-    'finishOtpRegistration',
-    {
-      'otpLoginToken': otpLoginToken,
-      'password': password,
-    },
-  );
 
   /// Logs in the user and returns a new session.
   ///
@@ -352,6 +257,108 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
       );
 }
 
+/// Endpoints for reading and updating the signed-in user's UniKart profile.
+/// {@category Endpoint}
+class EndpointAuthInfo extends _isc.EndpointRef {
+  EndpointAuthInfo(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'authInfo';
+
+  /// Returns the currently authenticated user's profile and role.
+  _ida.Future<_i0v3azmy.UserInfo> me() =>
+      caller.callServerEndpoint<_i0v3azmy.UserInfo>(
+        'authInfo',
+        'me',
+        {},
+      );
+
+  /// Updates the signed-in user's display name (2 to 60 characters).
+  _ida.Future<_i0v3azmy.UserInfo> updateMyName(String name) =>
+      caller.callServerEndpoint<_i0v3azmy.UserInfo>(
+        'authInfo',
+        'updateMyName',
+        {'name': name},
+      );
+}
+
+/// Public store and product browsing endpoints (no login required).
+/// {@category Endpoint}
+class EndpointCatalog extends _isc.EndpointRef {
+  EndpointCatalog(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'catalog';
+
+  /// Returns all approved campus stores ordered alphabetically.
+  _ida.Future<List<_ifz4c5nt.Store>> getStores() =>
+      caller.callServerEndpoint<List<_ifz4c5nt.Store>>(
+        'catalog',
+        'getStores',
+        {},
+      );
+
+  /// Returns an approved store's products (with optional search & category filter)
+  /// plus the distinct list of categories sold by that store.
+  _ida.Future<_ib6prszc.StoreProductsResponse> getStoreProducts(
+    int storeId, {
+    String? search,
+    String? category,
+  }) => caller.callServerEndpoint<_ib6prszc.StoreProductsResponse>(
+    'catalog',
+    'getStoreProducts',
+    {
+      'storeId': storeId,
+      'search': search,
+      'category': category,
+    },
+  );
+}
+
+/// Customer location and ordering endpoints.
+/// {@category Endpoint}
+class EndpointOrder extends _isc.EndpointRef {
+  EndpointOrder(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'order';
+
+  /// Returns predefined campus delivery locations for checkout.
+  _ida.Future<List<_i80n4s7a.Location>> getLocations() =>
+      caller.callServerEndpoint<List<_i80n4s7a.Location>>(
+        'order',
+        'getLocations',
+        {},
+      );
+
+  /// Places an order inside a single database transaction.
+  ///
+  /// The client sends only product ids and quantities. Prices and totals are
+  /// always calculated from the database. Product rows are locked with
+  /// `FOR UPDATE` in sorted id order to prevent overselling under concurrency.
+  _ida.Future<_igjnrmn9.OrderView> placeOrder(
+    int storeId,
+    int locationId,
+    List<_i9mko1t7.CartItemInput> items,
+  ) => caller.callServerEndpoint<_igjnrmn9.OrderView>(
+    'order',
+    'placeOrder',
+    {
+      'storeId': storeId,
+      'locationId': locationId,
+      'items': items,
+    },
+  );
+
+  /// Returns the signed-in customer's orders, newest first.
+  _ida.Future<List<_igjnrmn9.OrderView>> myOrders() =>
+      caller.callServerEndpoint<List<_igjnrmn9.OrderView>>(
+        'order',
+        'myOrders',
+        {},
+      );
+}
+
 /// This is an example endpoint that returns a greeting message through
 /// its [hello] method.
 /// {@category Endpoint}
@@ -412,6 +419,12 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointJwtRefresh jwtRefresh = EndpointJwtRefresh(this);
 
+  late final EndpointAuthInfo authInfo = EndpointAuthInfo(this);
+
+  late final EndpointCatalog catalog = EndpointCatalog(this);
+
+  late final EndpointOrder order = EndpointOrder(this);
+
   late final EndpointGreeting greeting = EndpointGreeting(this);
 
   late final Modules modules = Modules(this);
@@ -420,6 +433,9 @@ class Client extends _isc.ServerpodClientShared {
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
+    'authInfo': authInfo,
+    'catalog': catalog,
+    'order': order,
     'greeting': greeting,
   };
 

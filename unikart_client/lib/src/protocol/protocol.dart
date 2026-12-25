@@ -16,6 +16,10 @@ import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'package:unikart_client/src/protocol/cart_item_input.dart' as _i9mko1t7;
+import 'package:unikart_client/src/protocol/location.dart' as _i80n4s7a;
+import 'package:unikart_client/src/protocol/order_view.dart' as _igjnrmn9;
+import 'package:unikart_client/src/protocol/store.dart' as _ifz4c5nt;
 import 'admin_stats.dart' as _iqygks5s;
 import 'app_user.dart' as _i2j2xfrn;
 import 'cart_item_input.dart' as _ijeh093g;
@@ -110,6 +114,10 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_i0lf3r7b.OrderItemView>>,
           _isc.getType<List<_i8ctgxfn.Product>>,
           _isc.getType<List<String>>,
+          _isc.getType<List<_ifz4c5nt.Store>>,
+          _isc.getType<List<_i80n4s7a.Location>>,
+          _isc.getType<List<_i9mko1t7.CartItemInput>>,
+          _isc.getType<List<_igjnrmn9.OrderView>>,
         ],
         modules: const [
           _iaic.Protocol.new,
@@ -296,6 +304,28 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
+    if (t == List<_ifz4c5nt.Store>) {
+      return (data as List).map((e) => deserialize<_ifz4c5nt.Store>(e)).toList()
+          as T;
+    }
+    if (t == List<_i80n4s7a.Location>) {
+      return (data as List)
+              .map((e) => deserialize<_i80n4s7a.Location>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i9mko1t7.CartItemInput>) {
+      return (data as List)
+              .map((e) => deserialize<_i9mko1t7.CartItemInput>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_igjnrmn9.OrderView>) {
+      return (data as List)
+              .map((e) => deserialize<_igjnrmn9.OrderView>(e))
+              .toList()
+          as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,

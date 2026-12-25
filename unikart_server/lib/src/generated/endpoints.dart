@@ -15,8 +15,12 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
+import 'package:unikart_server/src/generated/cart_item_input.dart' as _ilzldhbg;
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
+import '../endpoints/auth_info_endpoint.dart' as _iyo2nptk;
+import '../endpoints/catalog_endpoint.dart' as _i32f0vjp;
+import '../endpoints/order_endpoint.dart' as _itwfdqvf;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 
 class Endpoints extends _is.EndpointDispatch {
@@ -44,6 +48,24 @@ class Endpoints extends _is.EndpointDispatch {
           'jwtRefresh',
           null,
         ),
+      'authInfo': _iyo2nptk.AuthInfoEndpoint()
+        ..initialize(
+          server,
+          'authInfo',
+          null,
+        ),
+      'catalog': _i32f0vjp.CatalogEndpoint()
+        ..initialize(
+          server,
+          'catalog',
+          null,
+        ),
+      'order': _itwfdqvf.OrderEndpoint()
+        ..initialize(
+          server,
+          'order',
+          null,
+        ),
       'greeting': _il624ik7.GreetingEndpoint()
         ..initialize(
           server,
@@ -55,94 +77,6 @@ class Endpoints extends _is.EndpointDispatch {
       name: 'emailIdp',
       endpoint: endpoints['emailIdp']!,
       methodConnectors: {
-        'startOtpLogin': _is.MethodConnector(
-          name: 'startOtpLogin',
-          params: {
-            'email': _is.ParameterDescription(
-              name: 'email',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _iuc1hd5t.EmailIdpEndpoint)
-                  .startOtpLogin(
-                    session,
-                    email: params['email'],
-                  ),
-        ),
-        'verifyOtpLoginCode': _is.MethodConnector(
-          name: 'verifyOtpLoginCode',
-          params: {
-            'otpLoginRequestId': _is.ParameterDescription(
-              name: 'otpLoginRequestId',
-              type: _is.getType<_is.UuidValue>(),
-              nullable: false,
-            ),
-            'verificationCode': _is.ParameterDescription(
-              name: 'verificationCode',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _iuc1hd5t.EmailIdpEndpoint)
-                  .verifyOtpLoginCode(
-                    session,
-                    otpLoginRequestId: params['otpLoginRequestId'],
-                    verificationCode: params['verificationCode'],
-                  ),
-        ),
-        'finishOtpLogin': _is.MethodConnector(
-          name: 'finishOtpLogin',
-          params: {
-            'otpLoginToken': _is.ParameterDescription(
-              name: 'otpLoginToken',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _iuc1hd5t.EmailIdpEndpoint)
-                  .finishOtpLogin(
-                    session,
-                    otpLoginToken: params['otpLoginToken'],
-                  ),
-        ),
-        'finishOtpRegistration': _is.MethodConnector(
-          name: 'finishOtpRegistration',
-          params: {
-            'otpLoginToken': _is.ParameterDescription(
-              name: 'otpLoginToken',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-            'password': _is.ParameterDescription(
-              name: 'password',
-              type: _is.getType<String?>(),
-              nullable: true,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _iuc1hd5t.EmailIdpEndpoint)
-                  .finishOtpRegistration(
-                    session,
-                    otpLoginToken: params['otpLoginToken'],
-                    password: params['password'],
-                  ),
-        ),
         'login': _is.MethodConnector(
           name: 'login',
           params: {
@@ -342,6 +276,145 @@ class Endpoints extends _is.EndpointDispatch {
                         session,
                         refreshToken: params['refreshToken'],
                       ),
+        ),
+      },
+    );
+    connectors['authInfo'] = _is.EndpointConnector(
+      name: 'authInfo',
+      endpoint: endpoints['authInfo']!,
+      methodConnectors: {
+        'me': _is.MethodConnector(
+          name: 'me',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['authInfo'] as _iyo2nptk.AuthInfoEndpoint)
+                  .me(session),
+        ),
+        'updateMyName': _is.MethodConnector(
+          name: 'updateMyName',
+          params: {
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['authInfo'] as _iyo2nptk.AuthInfoEndpoint)
+                  .updateMyName(
+                    session,
+                    params['name'],
+                  ),
+        ),
+      },
+    );
+    connectors['catalog'] = _is.EndpointConnector(
+      name: 'catalog',
+      endpoint: endpoints['catalog']!,
+      methodConnectors: {
+        'getStores': _is.MethodConnector(
+          name: 'getStores',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['catalog'] as _i32f0vjp.CatalogEndpoint)
+                  .getStores(session),
+        ),
+        'getStoreProducts': _is.MethodConnector(
+          name: 'getStoreProducts',
+          params: {
+            'storeId': _is.ParameterDescription(
+              name: 'storeId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'search': _is.ParameterDescription(
+              name: 'search',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'category': _is.ParameterDescription(
+              name: 'category',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['catalog'] as _i32f0vjp.CatalogEndpoint)
+                  .getStoreProducts(
+                    session,
+                    params['storeId'],
+                    search: params['search'],
+                    category: params['category'],
+                  ),
+        ),
+      },
+    );
+    connectors['order'] = _is.EndpointConnector(
+      name: 'order',
+      endpoint: endpoints['order']!,
+      methodConnectors: {
+        'getLocations': _is.MethodConnector(
+          name: 'getLocations',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['order'] as _itwfdqvf.OrderEndpoint)
+                  .getLocations(session),
+        ),
+        'placeOrder': _is.MethodConnector(
+          name: 'placeOrder',
+          params: {
+            'storeId': _is.ParameterDescription(
+              name: 'storeId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'locationId': _is.ParameterDescription(
+              name: 'locationId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'items': _is.ParameterDescription(
+              name: 'items',
+              type: _is.getType<List<_ilzldhbg.CartItemInput>>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['order'] as _itwfdqvf.OrderEndpoint).placeOrder(
+                    session,
+                    params['storeId'],
+                    params['locationId'],
+                    params['items'],
+                  ),
+        ),
+        'myOrders': _is.MethodConnector(
+          name: 'myOrders',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['order'] as _itwfdqvf.OrderEndpoint)
+                  .myOrders(session),
         ),
       },
     );

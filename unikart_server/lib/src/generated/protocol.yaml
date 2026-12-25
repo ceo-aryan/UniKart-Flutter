@@ -1,8 +1,4 @@
 emailIdp:
-  - startOtpLogin:
-  - verifyOtpLoginCode:
-  - finishOtpLogin:
-  - finishOtpRegistration:
   - login:
   - startRegistration:
   - verifyRegistrationCode:
@@ -13,5 +9,15 @@ emailIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+authInfo:
+  - me:
+  - updateMyName:
+catalog:
+  - getStores:
+  - getStoreProducts:
+order:
+  - getLocations:
+  - placeOrder:
+  - myOrders:
 greeting:
   - hello:
