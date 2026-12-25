@@ -21,7 +21,9 @@ import 'package:unikart_server/src/generated/cart_item_input.dart' as _ilzldhbg;
 import 'package:unikart_server/src/generated/greetings/greeting.dart'
     as _irhi60xw;
 import 'package:unikart_server/src/generated/location.dart' as _iejmcx8w;
+import 'package:unikart_server/src/generated/order_status.dart' as _ilismomc;
 import 'package:unikart_server/src/generated/order_view.dart' as _inbf6llo;
+import 'package:unikart_server/src/generated/product.dart' as _irc5m48f;
 import 'package:unikart_server/src/generated/store.dart' as _ihqq15kz;
 import 'package:unikart_server/src/generated/store_products_response.dart'
     as _iftlp8gf;
@@ -169,6 +171,8 @@ class TestEndpoints {
 
   late final _OrderEndpoint order;
 
+  late final _StoreEndpoint store;
+
   late final _GreetingEndpoint greeting;
 }
 
@@ -196,6 +200,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     order = _OrderEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    store = _StoreEndpoint(
       endpoints,
       serializationManager,
     );
@@ -774,6 +782,218 @@ class _OrderEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<List<_inbf6llo.OrderView>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _StoreEndpoint {
+  _StoreEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_ihqq15kz.Store> myStore(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'store',
+            method: 'myStore',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'store',
+          methodName: 'myStore',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ihqq15kz.Store>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_inbf6llo.OrderView>> getOrders(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'store',
+            method: 'getOrders',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'store',
+          methodName: 'getOrders',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_inbf6llo.OrderView>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_inbf6llo.OrderView> updateOrderStatus(
+    _ist.TestSessionBuilder sessionBuilder,
+    int orderId,
+    _ilismomc.OrderStatus newStatus,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'store',
+            method: 'updateOrderStatus',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'store',
+          methodName: 'updateOrderStatus',
+          parameters: _ist.testObjectToJson({
+            'orderId': orderId,
+            'newStatus': newStatus,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_inbf6llo.OrderView>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_irc5m48f.Product>> getProducts(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'store',
+            method: 'getProducts',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'store',
+          methodName: 'getProducts',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_irc5m48f.Product>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_irc5m48f.Product> addProduct(
+    _ist.TestSessionBuilder sessionBuilder,
+    String name,
+    String category,
+    double price,
+    int stock,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'store',
+            method: 'addProduct',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'store',
+          methodName: 'addProduct',
+          parameters: _ist.testObjectToJson({
+            'name': name,
+            'category': category,
+            'price': price,
+            'stock': stock,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_irc5m48f.Product>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_irc5m48f.Product> updateProduct(
+    _ist.TestSessionBuilder sessionBuilder,
+    int productId,
+    double price,
+    int stock,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'store',
+            method: 'updateProduct',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'store',
+          methodName: 'updateProduct',
+          parameters: _ist.testObjectToJson({
+            'productId': productId,
+            'price': price,
+            'stock': stock,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_irc5m48f.Product>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

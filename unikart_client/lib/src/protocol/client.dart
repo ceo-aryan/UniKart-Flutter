@@ -21,7 +21,9 @@ import 'package:unikart_client/src/protocol/cart_item_input.dart' as _i9mko1t7;
 import 'package:unikart_client/src/protocol/greetings/greeting.dart'
     as _ibumxq4y;
 import 'package:unikart_client/src/protocol/location.dart' as _i80n4s7a;
+import 'package:unikart_client/src/protocol/order_status.dart' as _ix05eru9;
 import 'package:unikart_client/src/protocol/order_view.dart' as _igjnrmn9;
+import 'package:unikart_client/src/protocol/product.dart' as _iai7y1mi;
 import 'package:unikart_client/src/protocol/store.dart' as _ifz4c5nt;
 import 'package:unikart_client/src/protocol/store_products_response.dart'
     as _ib6prszc;
@@ -359,6 +361,87 @@ class EndpointOrder extends _isc.EndpointRef {
       );
 }
 
+/// Storekeeper-only endpoints for managing their own store's orders and stock.
+/// {@category Endpoint}
+class EndpointStore extends _isc.EndpointRef {
+  EndpointStore(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'store';
+
+  /// Returns the store owned by the signed-in storekeeper.
+  _ida.Future<_ifz4c5nt.Store> myStore() =>
+      caller.callServerEndpoint<_ifz4c5nt.Store>(
+        'store',
+        'myStore',
+        {},
+      );
+
+  /// Returns all orders for the storekeeper's store, newest first.
+  _ida.Future<List<_igjnrmn9.OrderView>> getOrders() =>
+      caller.callServerEndpoint<List<_igjnrmn9.OrderView>>(
+        'store',
+        'getOrders',
+        {},
+      );
+
+  /// Updates an order's status for the storekeeper's own store.
+  ///
+  /// Rejecting an order restores all item quantities back to product stock
+  /// inside the same database transaction.
+  _ida.Future<_igjnrmn9.OrderView> updateOrderStatus(
+    int orderId,
+    _ix05eru9.OrderStatus newStatus,
+  ) => caller.callServerEndpoint<_igjnrmn9.OrderView>(
+    'store',
+    'updateOrderStatus',
+    {
+      'orderId': orderId,
+      'newStatus': newStatus,
+    },
+  );
+
+  /// Lists all products belonging to the storekeeper's store.
+  _ida.Future<List<_iai7y1mi.Product>> getProducts() =>
+      caller.callServerEndpoint<List<_iai7y1mi.Product>>(
+        'store',
+        'getProducts',
+        {},
+      );
+
+  /// Adds a new product to the storekeeper's store.
+  _ida.Future<_iai7y1mi.Product> addProduct(
+    String name,
+    String category,
+    double price,
+    int stock,
+  ) => caller.callServerEndpoint<_iai7y1mi.Product>(
+    'store',
+    'addProduct',
+    {
+      'name': name,
+      'category': category,
+      'price': price,
+      'stock': stock,
+    },
+  );
+
+  /// Updates price and stock for a product owned by the storekeeper's store.
+  _ida.Future<_iai7y1mi.Product> updateProduct(
+    int productId,
+    double price,
+    int stock,
+  ) => caller.callServerEndpoint<_iai7y1mi.Product>(
+    'store',
+    'updateProduct',
+    {
+      'productId': productId,
+      'price': price,
+      'stock': stock,
+    },
+  );
+}
+
 /// This is an example endpoint that returns a greeting message through
 /// its [hello] method.
 /// {@category Endpoint}
@@ -425,6 +508,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointOrder order = EndpointOrder(this);
 
+  late final EndpointStore store = EndpointStore(this);
+
   late final EndpointGreeting greeting = EndpointGreeting(this);
 
   late final Modules modules = Modules(this);
@@ -436,6 +521,7 @@ class Client extends _isc.ServerpodClientShared {
     'authInfo': authInfo,
     'catalog': catalog,
     'order': order,
+    'store': store,
     'greeting': greeting,
   };
 

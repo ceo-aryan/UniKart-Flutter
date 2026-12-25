@@ -16,11 +16,13 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import 'package:unikart_server/src/generated/cart_item_input.dart' as _ilzldhbg;
+import 'package:unikart_server/src/generated/order_status.dart' as _ilismomc;
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../endpoints/auth_info_endpoint.dart' as _iyo2nptk;
 import '../endpoints/catalog_endpoint.dart' as _i32f0vjp;
 import '../endpoints/order_endpoint.dart' as _itwfdqvf;
+import '../endpoints/store_endpoint.dart' as _iaxecmt0;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 
 class Endpoints extends _is.EndpointDispatch {
@@ -64,6 +66,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'order',
+          null,
+        ),
+      'store': _iaxecmt0.StoreEndpoint()
+        ..initialize(
+          server,
+          'store',
           null,
         ),
       'greeting': _il624ik7.GreetingEndpoint()
@@ -415,6 +423,135 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async => (endpoints['order'] as _itwfdqvf.OrderEndpoint)
                   .myOrders(session),
+        ),
+      },
+    );
+    connectors['store'] = _is.EndpointConnector(
+      name: 'store',
+      endpoint: endpoints['store']!,
+      methodConnectors: {
+        'myStore': _is.MethodConnector(
+          name: 'myStore',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['store'] as _iaxecmt0.StoreEndpoint)
+                  .myStore(session),
+        ),
+        'getOrders': _is.MethodConnector(
+          name: 'getOrders',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['store'] as _iaxecmt0.StoreEndpoint)
+                  .getOrders(session),
+        ),
+        'updateOrderStatus': _is.MethodConnector(
+          name: 'updateOrderStatus',
+          params: {
+            'orderId': _is.ParameterDescription(
+              name: 'orderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'newStatus': _is.ParameterDescription(
+              name: 'newStatus',
+              type: _is.getType<_ilismomc.OrderStatus>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['store'] as _iaxecmt0.StoreEndpoint)
+                  .updateOrderStatus(
+                    session,
+                    params['orderId'],
+                    params['newStatus'],
+                  ),
+        ),
+        'getProducts': _is.MethodConnector(
+          name: 'getProducts',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['store'] as _iaxecmt0.StoreEndpoint)
+                  .getProducts(session),
+        ),
+        'addProduct': _is.MethodConnector(
+          name: 'addProduct',
+          params: {
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'category': _is.ParameterDescription(
+              name: 'category',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'price': _is.ParameterDescription(
+              name: 'price',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'stock': _is.ParameterDescription(
+              name: 'stock',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['store'] as _iaxecmt0.StoreEndpoint).addProduct(
+                    session,
+                    params['name'],
+                    params['category'],
+                    params['price'],
+                    params['stock'],
+                  ),
+        ),
+        'updateProduct': _is.MethodConnector(
+          name: 'updateProduct',
+          params: {
+            'productId': _is.ParameterDescription(
+              name: 'productId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'price': _is.ParameterDescription(
+              name: 'price',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'stock': _is.ParameterDescription(
+              name: 'stock',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['store'] as _iaxecmt0.StoreEndpoint).updateProduct(
+                    session,
+                    params['productId'],
+                    params['price'],
+                    params['stock'],
+                  ),
         ),
       },
     );

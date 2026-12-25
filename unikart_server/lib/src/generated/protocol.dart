@@ -20,6 +20,7 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
 import 'package:unikart_server/src/generated/cart_item_input.dart' as _ilzldhbg;
 import 'package:unikart_server/src/generated/location.dart' as _iejmcx8w;
 import 'package:unikart_server/src/generated/order_view.dart' as _inbf6llo;
+import 'package:unikart_server/src/generated/product.dart' as _irc5m48f;
 import 'package:unikart_server/src/generated/store.dart' as _ihqq15kz;
 import 'admin_stats.dart' as _iqygks5s;
 import 'app_user.dart' as _i2j2xfrn;
@@ -118,6 +119,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_iejmcx8w.Location>>,
           _is.getType<List<_ilzldhbg.CartItemInput>>,
           _is.getType<List<_inbf6llo.OrderView>>,
+          _is.getType<List<_irc5m48f.Product>>,
         ],
         modules: const [
           _iais.Protocol.new,
@@ -820,6 +822,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == List<_inbf6llo.OrderView>) {
       return (data as List)
               .map((e) => deserialize<_inbf6llo.OrderView>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_irc5m48f.Product>) {
+      return (data as List)
+              .map((e) => deserialize<_irc5m48f.Product>(e))
               .toList()
           as T;
     }

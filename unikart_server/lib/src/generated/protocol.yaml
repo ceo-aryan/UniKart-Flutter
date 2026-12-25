@@ -19,5 +19,12 @@ order:
   - getLocations:
   - placeOrder:
   - myOrders:
+store:
+  - myStore:
+  - getOrders:
+  - updateOrderStatus:
+  - getProducts:
+  - addProduct:
+  - updateProduct:
 greeting:
   - hello:
